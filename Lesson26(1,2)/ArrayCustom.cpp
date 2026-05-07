@@ -1,5 +1,8 @@
 #include "ArrayCustom.h"
 #include <iostream>
+#include <cstdio>
+
+const size_t force = 5;
 
 // helpers
 
@@ -52,6 +55,16 @@ ArrayCustom::ArrayCustom(const ArrayCustom& other) {
     copyFrom(other);
 }
 
+ArrayCustom::ArrayCustom(ArrayCustom&& other) noexcept {
+    arr = other.arr;
+    size = other.size;
+    capacity = other.capacity;
+
+    other.arr = nullptr;
+    other.size = 0;
+    other.capacity = 0;
+}
+
 // destructor
 
 ArrayCustom::~ArrayCustom() {
@@ -60,7 +73,7 @@ ArrayCustom::~ArrayCustom() {
 
 void ArrayCustom::pushBack(long long value) {
     if (size == capacity) {
-        size_t newCapacity = (capacity == 0) ? 1 : capacity * 2; // optimization (new) add
+        size_t newCapacity = (capacity == 0) ? force : capacity + force; // optimization (new) add
         reallocate(newCapacity);
     }
     arr[size] = value;
@@ -68,7 +81,7 @@ void ArrayCustom::pushBack(long long value) {
 }
 
 void ArrayCustom::popBack() {
-    if (size == 0) return;
+    if (size == 0) return;    
     size--;
 }
 
@@ -148,6 +161,7 @@ size_t ArrayCustom::getCapacity() const {
 
 long long ArrayCustom::get(size_t index) const {
     if (index >= size) return 0;
+
     return arr[index];
 }
 
@@ -156,7 +170,88 @@ void ArrayCustom::set(size_t index, long long value) {
     arr[index] = value;
 }
 
+ArrayCustom& ArrayCustom::operator=(const ArrayCustom& other) {
+    if (this == &other) return *this;
+    delete[] arr;
+    copyFrom(other);
 
+    return *this; 
+}
 
+ArrayCustom& ArrayCustom::operator=(ArrayCustom&& other) noexcept {
+    if (this != &other) {
+        delete[] arr;
 
+        arr = other.arr;
+        size = other.size;
+        capacity = other.capacity;
+
+        other.arr = nullptr;
+        other.size = 0;
+        other.capacity = 0;
+    }
+    return *this;
+}
+
+long long& ArrayCustom::operator[](size_t index) {
+    if (index >= size) 
+        throw std::out_of_range("index"); //компроміс, коли вивчемо try/catch допишу
+    
+    return arr[index];
+}
+
+void ArrayCustom::operator()(long long num) {
+    if (size == 0) return;
+    for (size_t i = 0; i < size; i++)
+        arr[i] += num;
+}
+
+ArrayCustom::operator int() const {
+    if (size == 0) return int(0);
+    long long total = 0;
+    for (size_t i = 0; i < size; i++)
+        total += arr[i];
+
+    return (int)total;
+}
+
+size_t ArrayCustom::countDigits(long long x) const {
+    int count = 0;
+
+    if (x == 0) return 1;
+    if (x < 0) {
+        count++;      
+        x = -x;
+    }
+    while (x > 0) {
+        count++;
+        x /= 10;
+    }
+    return (size_t)count;
+}
+
+ArrayCustom::operator char* () const {
+    if (size == 0) return nullptr;
+
+    size_t len = 1; // '\0'
+
+    for (size_t i = 0; i < size; i++) {
+        len += countDigits(arr[i]);
+        if (i != size - 1)
+            len += 2; // ", "
+    }
+
+    char* result = new char[len];
+    size_t pos = 0;
+
+    for (size_t i = 0; i < size; i++) {
+        pos += snprintf(result + pos, len - pos, "%lld", arr[i]);
+
+        if (i != size - 1)
+            pos += snprintf(result + pos, len - pos, ", ");
+    }
+
+    result[pos] = '\0';
+    return result;
+}
 

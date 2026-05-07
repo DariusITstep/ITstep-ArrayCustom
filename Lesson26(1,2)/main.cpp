@@ -53,5 +53,24 @@ int main() {
     std::cout << "\nSize: " << arr.getSize() << std::endl;
     std::cout << "Capacity: " << arr.getCapacity() << std::endl;
 
+    //new options 
+    std::cout << "\nNew options\n";
+    ArrayCustom arr2(10);
+    arr2.fill(1);
+    arr2.show();
+
+    //element by index
+    std::cout << "\nIndex 3 = " << arr2[3] << std::endl;
+    arr2[3] = 5;
+    arr2.show();
+    std::cout << "\nIndex 3 = " << arr2[3] << std::endl;
+
+    //up all elements
+    arr2(10);
+    arr2.show();
+
+    //transform arr to string
+    std::cout << "\nString current array:\n( " << (char*)arr2 << " )" <<  std::endl;
+
     return 0;
 }

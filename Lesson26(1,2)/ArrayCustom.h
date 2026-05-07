@@ -18,6 +18,7 @@ public:
     ArrayCustom();
     explicit ArrayCustom(size_t size);
     ArrayCustom(const ArrayCustom& other);
+    ArrayCustom(ArrayCustom&& other) noexcept;
     ~ArrayCustom();
 
     // basic operations
@@ -41,4 +42,14 @@ public:
     long long findMin() const;
     long long findMax() const;
     void sort();
+
+    //overload operators
+    ArrayCustom& operator=(const ArrayCustom& other);
+    ArrayCustom& operator=(ArrayCustom&& other) noexcept;
+    long long& operator[](size_t index);
+    void operator()(long long num);
+    explicit operator int() const;
+    size_t countDigits(long long x) const; //support for next func
+    explicit operator char* () const;
+    
 };
